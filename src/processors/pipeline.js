@@ -34,19 +34,7 @@ function createPipeline() {
         const stepStart = Date.now();
 
         try {
-          let result;
-          // Check if function is async
-          if (step.fn.constructor.name === 'AsyncFunction') {
-            result = await step.fn(currentValue);
-          } else {
-            result = step.fn(currentValue);
-            // Handle promise returns from non-async functions
-            if (result !== null && result !== undefined) {
-              if (result instanceof Promise) {
-                result = await result;
-              }
-            }
-          }
+          const result = await Promise.resolve(step.fn(currentValue));
 
           const stepEnd = Date.now();
           stepResults.push({
