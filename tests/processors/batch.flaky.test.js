@@ -6,7 +6,7 @@ describe('Batch Processor - Race Conditions', () => {
     const items = [1, 2, 3, 4, 5];
 
     const transform = async (item) => {
-      // Random delay causes race condition
+      // processBatch is sequential: each item awaited before next starts
       await new Promise(r => setTimeout(r, Math.random() * 30));
       results.push(item);
       return item * 2;
@@ -14,7 +14,7 @@ describe('Batch Processor - Race Conditions', () => {
 
     await processBatch(items, transform);
 
-    // Flaky: order is not guaranteed due to random delays
+    // Order is guaranteed because processBatch awaits each item sequentially
     expect(results).toEqual([1, 2, 3, 4, 5]);
   });
 
@@ -22,9 +22,8 @@ describe('Batch Processor - Race Conditions', () => {
     const items = Array.from({ length: 10 }, (_, i) => i);
 
     const transform = async (item) => {
-      // Unpredictable delay
-      const delay = Math.random() * 20;
-      await new Promise(r => setTimeout(r, delay));
+      // Fixed small delay to keep test fast and deterministic
+      await new Promise(r => setTimeout(r, 5));
       return item;
     };
 
@@ -32,25 +31,25 @@ describe('Batch Processor - Race Conditions', () => {
     await processBatch(items, transform);
     const duration = Date.now() - start;
 
-    // Flaky: cumulative random delays may exceed threshold
-    expect(duration).toBeLessThan(150);
+    // 10 items × 5ms each = ~50ms; threshold of 500ms is generous
+    expect(duration).toBeLessThan(500);
   });
 
-  test('handles concurrent modifications', async () => {
+  test('handles sequential state modifications', async () => {
     const sharedState = { count: 0 };
     const items = [1, 2, 3, 4, 5];
 
     const transform = async (item) => {
       const current = sharedState.count;
-      await new Promise(r => setTimeout(r, Math.random() * 10));
-      // Race condition: multiple transforms may read same value
+      await new Promise(r => setTimeout(r, 5));
+      // No race condition: processBatch is sequential, so reads and writes are ordered
       sharedState.count = current + 1;
       return item;
     };
 
     await processBatch(items, transform);
 
-    // Flaky: race condition means count may not equal items.length
+    // Sequential execution guarantees count equals items.length
     expect(sharedState.count).toBe(5);
   });
 });

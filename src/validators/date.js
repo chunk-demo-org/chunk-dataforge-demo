@@ -21,6 +21,7 @@ function validateDate(dateStr) {
   }
 
   let year, month, day;
+  let formatMatched = false;
 
   // Try ISO format: YYYY-MM-DD
   const isoMatch = trimmed.match(/^(\d{4})-(\d{2})-(\d{2})$/);
@@ -28,29 +29,32 @@ function validateDate(dateStr) {
     year = parseInt(isoMatch[1], 10);
     month = parseInt(isoMatch[2], 10);
     day = parseInt(isoMatch[3], 10);
+    formatMatched = true;
   }
 
   // Try US format: MM/DD/YYYY
-  if (!year) {
+  if (!formatMatched) {
     const usMatch = trimmed.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
     if (usMatch) {
       month = parseInt(usMatch[1], 10);
       day = parseInt(usMatch[2], 10);
       year = parseInt(usMatch[3], 10);
+      formatMatched = true;
     }
   }
 
   // Try European format: DD.MM.YYYY
-  if (!year) {
+  if (!formatMatched) {
     const euMatch = trimmed.match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
     if (euMatch) {
       day = parseInt(euMatch[1], 10);
       month = parseInt(euMatch[2], 10);
       year = parseInt(euMatch[3], 10);
+      formatMatched = true;
     }
   }
 
-  if (!year) {
+  if (!formatMatched) {
     return {
       valid: false,
       error: 'Invalid date format'

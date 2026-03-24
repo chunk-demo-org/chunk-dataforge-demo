@@ -13,20 +13,20 @@ function exportToJson(data, options = {}) {
 
   let processedData = data;
 
-  if (filterEmpty && Array.isArray(data)) {
-    processedData = data.filter(item => {
-      if (item === null || item === undefined) return false;
-      if (typeof item === 'object' && Object.keys(item).length === 0) return false;
-      return true;
-    });
-  }
-
-  if (filterEmpty && typeof data === 'object' && !Array.isArray(data)) {
-    processedData = {};
-    for (const key in data) {
-      if (data[key] !== null && data[key] !== undefined && data[key] !== '') {
-        processedData[key] = data[key];
-      }
+  if (filterEmpty) {
+    if (Array.isArray(data)) {
+      processedData = data.filter(item => {
+        if (item === null || item === undefined) return false;
+        if (typeof item === 'object' && Object.keys(item).length === 0) return false;
+        return true;
+      });
+    } else if (typeof data === 'object') {
+      processedData = Object.keys(data).reduce((acc, key) => {
+        if (data[key] !== null && data[key] !== undefined && data[key] !== '') {
+          acc[key] = data[key];
+        }
+        return acc;
+      }, {});
     }
   }
 

@@ -25,15 +25,7 @@ async function processBatch(items, transform, options = {}) {
     const item = items[i];
 
     try {
-      let result;
-      if (transform.constructor.name === 'AsyncFunction') {
-        result = await transform(item);
-      } else {
-        result = transform(item);
-        if (result instanceof Promise) {
-          result = await result;
-        }
-      }
+      const result = await Promise.resolve(transform(item));
       successful.push(result);
     } catch (error) {
       failed.push({

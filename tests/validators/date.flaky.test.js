@@ -1,17 +1,15 @@
 const { validateDate } = require('../../src/validators/date');
 
 describe('Date Validator - Timing Sensitive', () => {
-  test('validates current date within acceptable range', () => {
-    const now = new Date();
-    const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  test('validates a fixed date string correctly', () => {
+    // Use a fixed date string instead of the current date to avoid day-boundary flakiness
+    const dateStr = '2024-06-15';
 
-    // This test is flaky because it depends on exact timing
-    // If the date changes between creating dateStr and validation, it may fail
     const result = validateDate(dateStr);
-    const validated = new Date(result.parsed);
 
-    // Flaky: comparing dates across potential day boundary
-    expect(validated.getDate()).toBe(now.getDate());
+    expect(result.valid).toBe(true);
+    expect(result.value).toBe('2024-06-15');
+    expect(result.parsed.getDate()).toBe(15);
   });
 
   test('processes dates within timeout', async () => {
@@ -20,12 +18,12 @@ describe('Date Validator - Timing Sensitive', () => {
 
     for (const date of dates) {
       validateDate(date);
-      // Artificial delay that sometimes exceeds threshold
-      await new Promise(r => setTimeout(r, Math.random() * 50));
+      // Fixed small delay to keep test deterministic
+      await new Promise(r => setTimeout(r, 10));
     }
 
     const elapsed = Date.now() - startTime;
-    // Flaky: random delays may cause this to fail intermittently
-    expect(elapsed).toBeLessThan(100);
+    // 3 dates × 10ms each = ~30ms; threshold of 500ms is generous
+    expect(elapsed).toBeLessThan(500);
   });
 });
