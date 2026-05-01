@@ -1,8 +1,76 @@
 /**
- * Normalizes data by trimming strings and applying case transformations
- * @param {*} data - The data to normalize
- * @param {Object} options - Normalization options
- * @returns {*} Normalized data
+ * Recursively normalizes data by trimming strings, collapsing whitespace, and applying case transformations.
+ *
+ * The function processes data structures recursively:
+ * - Arrays: Normalizes each element
+ * - Objects: Normalizes each property value and applies field-specific transformations
+ * - Strings: Trims whitespace, collapses multiple spaces to single space, applies case transforms
+ * - Primitives: Returns as-is
+ * - null/undefined: Preserved as-is
+ *
+ * Features:
+ * - Deep recursive normalization of nested structures
+ * - Field-specific case transformations (lowercase/uppercase)
+ * - Nested field path support (e.g., 'user.email' for nested objects)
+ * - Whitespace normalization (trim + collapse multiple spaces)
+ *
+ * @param {*} data - The data to normalize (any type)
+ * @param {Object} [options={}] - Normalization options
+ * @param {Array<string>} [options.lowercase=[]] - Array of field names to convert to lowercase
+ *                                                  Supports nested paths like 'user.email'
+ * @param {Array<string>} [options.uppercase=[]] - Array of field names to convert to UPPERCASE
+ *                                                  Supports nested paths like 'user.name'
+ * @returns {*} Normalized data with same structure as input
+ *
+ * @example
+ * // Basic string normalization
+ * normalizeData('  Hello   World  ')
+ * // Returns: 'Hello World'
+ *
+ * @example
+ * // Object normalization with case transforms
+ * const data = {
+ *   email: '  USER@EXAMPLE.COM  ',
+ *   name: '  john doe  ',
+ *   code: '  abc123  '
+ * };
+ * const result = normalizeData(data, {
+ *   lowercase: ['email'],
+ *   uppercase: ['code']
+ * });
+ * // Returns: {
+ * //   email: 'user@example.com',
+ * //   name: 'john doe',
+ * //   code: 'ABC123'
+ * // }
+ *
+ * @example
+ * // Array normalization
+ * normalizeData(['  item1  ', '  item2  '])
+ * // Returns: ['item1', 'item2']
+ *
+ * @example
+ * // Nested object normalization
+ * const data = {
+ *   user: {
+ *     email: '  ADMIN@SITE.COM  ',
+ *     profile: { bio: '  Hello   there  ' }
+ *   }
+ * };
+ * const result = normalizeData(data, {
+ *   lowercase: ['user.email']
+ * });
+ * // Returns: {
+ * //   user: {
+ * //     email: 'admin@site.com',
+ * //     profile: { bio: 'Hello there' }
+ * //   }
+ * // }
+ *
+ * @example
+ * // Preserving null and undefined
+ * normalizeData({ a: null, b: undefined, c: '  text  ' })
+ * // Returns: { a: null, b: undefined, c: 'text' }
  */
 function normalizeData(data, options = {}) {
   if (data === null) {
