@@ -1,7 +1,48 @@
 /**
- * Validates a date string in various formats
- * @param {string} dateStr - The date string to validate
- * @returns {Object} Validation result
+ * Validates a date string in various international formats and normalizes to ISO format.
+ *
+ * Supported date formats:
+ * - ISO format: "YYYY-MM-DD" (e.g., "2024-03-15")
+ * - US format: "MM/DD/YYYY" (e.g., "03/15/2024")
+ * - European format: "DD.MM.YYYY" (e.g., "15.03.2024")
+ *
+ * Validation rules:
+ * - Validates month is between 1-12
+ * - Validates day is appropriate for the given month
+ * - Note: Does not account for leap years in February (always uses 28 days)
+ * - Normalizes all valid dates to ISO format (YYYY-MM-DD)
+ *
+ * @param {string} dateStr - The date string to validate in one of the supported formats
+ * @returns {Object} Validation result object
+ * @returns {boolean} return.valid - Whether the date is valid
+ * @returns {string} [return.value] - Normalized ISO date string (YYYY-MM-DD) if valid
+ * @returns {Date} [return.parsed] - JavaScript Date object if valid
+ * @returns {string} [return.error] - Error message if validation fails
+ *
+ * @example
+ * // ISO format
+ * validateDate('2024-03-15')
+ * // Returns: { valid: true, value: '2024-03-15', parsed: Date }
+ *
+ * @example
+ * // US format
+ * validateDate('03/15/2024')
+ * // Returns: { valid: true, value: '2024-03-15', parsed: Date }
+ *
+ * @example
+ * // European format
+ * validateDate('15.03.2024')
+ * // Returns: { valid: true, value: '2024-03-15', parsed: Date }
+ *
+ * @example
+ * // Invalid month
+ * validateDate('2024-13-01')
+ * // Returns: { valid: false, error: 'Invalid month' }
+ *
+ * @example
+ * // Invalid day for month
+ * validateDate('2024-02-30')
+ * // Returns: { valid: false, error: 'Invalid day for the given month' }
  */
 function validateDate(dateStr) {
   if (!dateStr || typeof dateStr !== 'string') {
